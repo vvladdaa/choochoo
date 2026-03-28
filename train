@@ -1,0 +1,194 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+struct Vagon {
+    int number;
+    int seats;
+    int passengers;
+
+    Vagon(int n = 0, int s = 0, int p = 0)
+        : number(n), seats(s), passengers(p) {}
+
+    void Show() const {
+        cout << "  [Вагон #" << number
+             << " | Місць: " << seats
+             << " | Пасажирів: " << passengers << "]" << endl;
+    }
+};
+
+template <typename T>
+class List {
+private:
+    struct Node {
+        T data;
+        Node* prev;
+        Node* next;
+        Node(const T& d) : data(d), prev(nullptr), next(nullptr) {}
+    };
+
+    Node* head;
+    Node* tail;
+    int size;
+
+public:
+    List() : head(nullptr), tail(nullptr), size(0) {}
+
+    List(const List& other) : head(nullptr), tail(nullptr), size(0) {
+        Node* cur = other.head;
+        while (cur) {
+            AddToTail(cur->data);
+            cur = cur->next;
+        }
+    }
+
+    ~List() { Clear(); }
+
+    int Size() const { return size; }
+    bool IsEmpty() const { return size == 0; }
+
+    void AddToTail(const T& val) {
+        Node* node = new Node(val);
+        if (!tail) {
+            head = tail = node;
+        } else {
+            node->prev = tail;
+            tail->next = node;
+            tail = node;
+        }
+        size++;
+    }
+
+    void AddToHead(const T& val) {
+        Node* node = new Node(val);
+        if (!head) {
+            head = tail = node;
+        } else {
+            node->next = head;
+            head->prev = node;
+            head = node;
+        }
+        size++;
+    }
+
+    void DeleteFromHead() {
+        if (!head) return;
+        Node* tmp = head;
+        head = head->next;
+        if (head) head->prev = nullptr;
+        else tail = nullptr;
+        delete tmp;
+        size--;
+    }
+
+    void DeleteFromTail() {
+        if (!tail) return;
+        Node* tmp = tail;
+        tail = tail->prev;
+        if (tail) tail->next = nullptr;
+        else head = nullptr;
+        delete tmp;
+        size--;
+    }
+
+    void AddAtPosition(const T& val, int pos) {
+        if (pos <= 0) { AddToHead(val); return; }
+        if (pos >= size) { AddToTail(val); return; }
+
+        Node* cur = head;
+        for (int i = 0; i < pos; i++) cur = cur->next;
+
+        Node* node = new Node(val);
+        node->prev = cur->prev;
+        node->next = cur;
+        cur->prev->next = node;
+        cur->prev = node;
+        size++;
+    }
+
+    void DeleteAtPosition(int pos) {
+        if (IsEmpty()) return;
+        if (pos <= 0) { DeleteFromHead(); return; }
+        if (pos >= size - 1) { DeleteFromTail(); return; }
+
+        Node* cur = head;
+        for (int i = 0; i < pos; i++) cur = cur->next;
+
+        cur->prev->next = cur->next;
+        cur->next->prev = cur->prev;
+        delete cur;
+        size--;
+    }
+
+    void Show() const {
+        Node* cur = head;
+        while (cur) {
+            cur->data.Show();
+            cur = cur->next;
+        }
+    }
+
+    void Clear() {
+        while (head) DeleteFromHead();
+    }
+};
+
+class Train {
+private:
+    string model;
+    int countVagons;
+    List<Vagon> vagons;
+
+public:
+    Train() : model("Невідомо"), countVagons(0) {}
+
+    Train(const string& model, int count)
+        : model(model), countVagons(count) {}
+
+    Train(const Train& other)
+        : model(other.model),
+          countVagons(other.countVagons),
+          vagons(other.vagons) {}
+
+    void Show() const {
+        cout << "Потяг: " << model
+             << " | Вагонів: " << vagons.Size() << endl;
+        vagons.Show();
+    }
+
+    void AddToTail(const Vagon& v) {
+        vagons.AddToTail(v);
+        countVagons++;
+    }
+
+    void AddToHead(const Vagon& v) {
+        vagons.AddToHead(v);
+        countVagons++;
+    }
+
+    void DeleteFromHead() {
+        if (!vagons.IsEmpty()) {
+            vagons.DeleteFromHead();
+            countVagons--;
+        }
+    }
+
+    void DeleteFromTail() {
+        if (!vagons.IsEmpty()) {
+            vagons.DeleteFromTail();
+            countVagons--;
+        }
+    }
+
+    void AddAtPosition(const Vagon& v, int pos) {
+        vagons.AddAtPosition(v, pos);
+        countVagons++;
+    }
+
+    void DeleteAtPosition(int pos) {
+        if (!vagons.IsEmpty()) {
+            vagons.DeleteAtPosition(pos);
+            countVagons--;
+        }
+    }
+};
